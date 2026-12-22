@@ -42,7 +42,7 @@ h2{font-size:var(--size);line-height:.8;letter-spacing:.005em;margin-left:-.03em
 .copy p{max-width:32ch;margin-top:1.500rem;font-size:clamp(1.150rem,1.500vw,1.450rem);line-height:1.38}
 .links{display:flex;flex-wrap:wrap;gap:14px;margin-top:1.700rem}
 .badge img{display:block;height:60px;width:auto}
-.win,.policy{display:flex;align-items:center;height:60px;padding:0 1.500rem;border-radius:9px;font-weight:600;line-height:1.1;text-decoration:none}
+.win,.policy{display:flex;align-items:center;justify-content:center;text-align:center;height:60px;padding:0 1.500rem;border-radius:9px;font-weight:600;line-height:1.1;text-decoration:none}
 .win{background:#0c0a14;color:#fff}
 .policy{background:#0c0a14;box-shadow:inset 0 0 0 1.500px #a6a6a6}
 .policy:hover{background:#f1f5ff;color:#0c0a14;box-shadow:none}.badge:hover,.win:hover{filter:brightness(1.25)}
@@ -62,6 +62,8 @@ h2{font-size:var(--size);line-height:.8;letter-spacing:.005em;margin-left:-.03em
   .copy{width:100%}.copy p{margin-top:.900rem}.links{gap:10px;margin-top:1.100rem}.badge img,.win,.policy{height:52px}.win,.policy{padding:0 1.050rem;border-radius:8px}
   .end .pin{justify-content:flex-start}.end small{grid-template-columns:repeat(2,max-content);position:absolute;left:20px;right:20px;bottom:24px;margin:0}
 }
+@media(max-width:400px){.links{flex-wrap:nowrap}.badge{flex:none}.badge img,.win,.policy{height:13.200vw}.win,.policy{flex:1 1 auto;padding:0 4px;white-space:nowrap}}
+@media(max-width:350px){h2{font-size:calc(var(--small)*.88)}}
 </style>
 </head>
 <body>
