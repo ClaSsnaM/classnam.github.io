@@ -115,7 +115,6 @@ function shade(c, a) { const l = g.createLinearGradient(0, 0, 0, H * .62); l.add
 function side(c, a) { const l = g.createLinearGradient(0, 0, W * .56, 0); l.addColorStop(0, `rgba(${c},${a})`); l.addColorStop(1, `rgba(${c},0)`); g.fillStyle = l; g.fillRect(0, 0, W * .56, H); }
 
 // ---- Hue Shift: a scrambled gradient that sorts itself, swap by swap
-const HUEBOX = document.querySelector('.mark');
 function buildTiles() {
   seed = 11; const cols = wide ? 12 : 6, rows = Math.max(4, Math.round(cols * H / W)), n = cols * rows, free = [];
   const C = wide ? [[43, 31, 190], [226, 42, 112], [92, 36, 214], [255, 206, 84]] : [[43, 31, 190], [122, 40, 214], [255, 96, 104], [255, 206, 84]];
@@ -129,7 +128,7 @@ function hue() {
   const A = [mix(r[0], 0, grow), mix(r[1], 0, grow), mix(r[2], W, grow), mix(r[3], H, grow)];
   const tw = A[2] / T.cols, th = A[3] / T.rows, gap = mix(2, wide ? 7 : 5, grow), P = clamp((p - .06) / .78) * T.swaps.length, j = Math.min(T.swaps.length, P | 0), f = ease(P - j), now = T.order.slice();
   for (let i = 0; i < j; i++) { const [a, b] = T.swaps[i]; [now[a], now[b]] = [now[b], now[a]]; }
-  const live = T.swaps[j] && f > 0 ? T.swaps[j] : null, wave = (p - .86) / .14, M = HUEBOX.getBoundingClientRect(), seen = span(e, .86, 1) * (1 - span(o, 0, .22));
+  const live = T.swaps[j] && f > 0 ? T.swaps[j] : null, wave = (p - .86) / .14;
   g.globalAlpha = span(e, .02, .24);
   g.fillStyle = rgb([20, 13, 62], [7, 13, 32], span(o, .1, .7)); box(...A, mix(r[2] * .07, 0, grow)); g.fill();
   const put = (i, id, lift) => {
@@ -142,14 +141,12 @@ function hue() {
       const lo = col < cut, a0 = lo ? L : gp + half, a1 = lo ? gp - half : R, cnt = lo ? cut : T.cols - cut, idx = lo ? col : col - cut, bw = Math.max(0, a1 - a0) / cnt;
       X = mix(X, a0 + idx * bw, t); w = mix(w, bw + .5, t); Y = mix(Y, barY(k, 0) - 11, t); h = mix(h, 22, t); rad *= 1 - t; g.fillStyle = rgb(c, [214, 22, 62], t);
     } else g.fillStyle = rgb(c, c, 0);
-    const near = !lift && X + w > M.left && X < M.right && Y + h > M.top && Y < M.bottom; if (near) g.globalAlpha *= 1 - .86 * seen;   // the grid makes room for the logo
     if (lift) { g.shadowColor = 'rgba(10,10,50,.45)'; g.shadowBlur = 30; }
-    box(X, Y, w, h, rad); g.fill(); g.shadowBlur = 0; if (near) { g.globalAlpha = span(e, .02, .24); if (seen) return; }
+    box(X, Y, w, h, rad); g.fill(); g.shadowBlur = 0;
     if (!T.free.has(i) && grow > .9 && o < .1) { g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(X + w / 2, Y + h / 2, 3, 0, 7); g.fill(); }
   };
   for (let i = 0; i < T.n; i++) if (!live || !live.includes(i)) put(i, now[i], 0);
   if (live) live.forEach(i => put(i, now[i], 1));
-  if (seen) { g.save(); g.globalAlpha = seen; g.translate(M.left + M.width / 2, M.top + M.height / 2); g.scale(M.width / 324, M.width / 324); hueMark(.5 - .5 * Math.cos(P * Math.PI / 2)); g.restore(); }
   g.globalAlpha = 1;
 }
 
