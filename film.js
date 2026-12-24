@@ -1,13 +1,15 @@
 // One canvas film, driven by scroll. Every scene plays the idea of its app.
 const cv = document.getElementById('c'), back = cv.getContext('2d'), fv = document.getElementById('f'), front = fv.getContext('2d');
 let g = back;
+// Browsers from before 2023 do not know rounded boxes: they get square ones instead of an empty page.
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
 // A picture that fails to load on a weak connection is asked for again instead of staying missing.
 const again = i => { const n = i.getAttribute('src'); let k = 0; const f = () => { if (k++ < 5) setTimeout(() => { i.src = n; }, 500 * k); }; i.addEventListener('error', f); if (i.complete && !i.naturalWidth) f(); };
-const img = n => { const i = new Image(); i.onload = kick; i.src = n; again(i); return i; };
+const img = (n, late) => { const i = new Image(); if (late) i.fetchPriority = 'low'; i.onload = kick; i.src = n; again(i); return i; };
 document.querySelectorAll('img').forEach(again);
-const ART = img('highway.webp'), FOES = img('threats.png'), SHIP = img('ship.svg'), SHOTS = ['dash.webp', 'vortex.webp', 'hangar.webp'].map(img);
+const ART = img('highway.webp'), FOES = img('threats.webp'), SHIP = img('ship.svg'), SHOTS = ['dash.webp', 'vortex.webp', 'hangar.webp'].map(n => img(n));
 // Real screens of the other apps: the first one is in the middle
-const [HUE, NEAR, TV] = ['hue', 'near', 'strimo'].map(n => [1, 2, 3].map(i => img(`${n}-${i}.webp`)));
+const [HUE, NEAR, TV] = ['hue', 'near', 'strimo'].map(n => [1, 2, 3].map(i => img(`${n}-${i}.webp`, true)));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -290,8 +292,8 @@ function jump(id, how) {
   if (calm || how === 'auto') return scrollTo(0, to);
   requestAnimationFrame(function step(t) { if (me !== glide) return; const k = clamp((t - t0) / 1100); scrollTo(0, mix(from, to, k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2)); if (k < 1) requestAnimationFrame(step); });
 }
-for (const n of ['wheel', 'touchstart']) addEventListener(n, () => glide++, { passive: true });
-const menu = document.querySelector('.menu'), open = v => { document.body.classList.toggle('open-menu', v); menu.setAttribute('aria-expanded', v); menu.textContent = v ? 'Close' : 'Menu'; };
+for (const n of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(n, () => glide++, { passive: true });
+const menu = document.querySelector('.menu'), open = v => { document.body.classList.toggle('open-menu', v); menu.setAttribute('aria-expanded', v); menu.textContent = v ? 'Close' : 'Menu'; document.querySelector('main').inert = v; };
 menu.onclick = () => open(!document.body.classList.contains('open-menu'));
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('open-menu')) { open(false); menu.focus(); } });
 document.querySelectorAll('header a').forEach(a => a.onclick = e => { e.preventDefault(); const id = a.hash.slice(1); open(false); try { history.pushState(null, '', id === 'top' ? location.pathname : a.hash); } catch {} jump(id, 'smooth'); if (S[id].h) S[id].h.focus({ preventScroll: true }); });
